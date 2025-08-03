@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StarUzBot — Telegram Stars & Premium</title>
+  <meta name="description" content="StarUzBot — продаём Telegram Stars и Telegram Premium. Моментальная обработка, средняя доставка ~10 минут." />
+  <style>
+    :root{
+      --accent:#6c5ce7;      /* фиолетовый */
+      --accent-2:#a29bfe;    /* светлый фиолетовый */
+      --bg:#ffffff;
+      --text:#0f1020;
+      --muted:#5b5d72;
+      --ring:rgba(108,92,231,.25);
+      --card:#ffffffF2;
+      --shadow:0 10px 30px rgba(17, 12, 46, .08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+      color:var(--text);
+      background:var(--bg);
+      overflow-x:hidden;
+    }
+
+    /* ===== Background Canvas ===== */
+    #bg{
+      position:fixed; inset:0; z-index:-1;
+      background: radial-gradient(1200px 800px at 10% -10%, rgba(162,155,254,.25), transparent 60%),
+                  radial-gradient(1000px 700px at 90% 110%, rgba(108,92,231,.15), transparent 60%),
+                  #fff;
+    }
+
+    /* ===== Navbar ===== */
+    .nav{
+      position:sticky; top:0; z-index:20;
+      backdrop-filter: saturate(140%) blur(10px);
+      background: rgba(255,255,255,.75);
+      border-bottom:1px solid rgba(108,92,231,.12);
+    }
+    .nav-inner{
+      max-width:1200px; margin:0 auto; padding:12px 18px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px;
+      color:var(--text); text-decoration:none; font-size:20px;
+    }
+    .brand-badge{
+      width:28px; height:28px; display:grid; place-items:center;
+      border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#fff; font-size:16px; box-shadow:0 6px 18px var(--ring);
+    }
+    .menu{display:flex; gap:14px; align-items:center}
+    .menu a, .menu button{
+      appearance:none; border:0; background:transparent;
+      padding:10px 12px; border-radius:12px; font-weight:600; cursor:pointer;
+      color:var(--text); text-decoration:none;
+    }
+    .menu a:hover, .menu button:hover{ background:rgba(108,92,231,.08) }
+    .menu .donate{ border:1px solid rgba(108,92,231,.25); }
+    .menu .support{
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      color:#fff; box-shadow:0 8px 22px var(--ring);
+    }
+    .burger{display:none; border:0; background:transparent; padding:8px; border-radius:10px}
+    .burger:active{transform:scale(.98)}
+
+    @media (max-width: 820px){
+      .menu{display:none}
+      .burger{display:block}
+      .menu.mobile{
+        display:grid; gap:8px; padding:10px 16px 16px;
+        grid-template-columns:1fr; background:rgba(255,255,255,.85);
+        border-bottom:1px solid rgba(108,92,231,.12)
+      }
+      .menu.mobile a, .menu.mobile button{ width:100%; text-align:left }
+    }
+
+    /* ===== Hero ===== */
+    .hero{
+      max-width:1100px; margin:56px auto 24px; padding:0 18px; text-align:center;
+    }
+    .title{
+      font-size: clamp(36px, 6vw, 72px);
+      line-height:1.05; margin:8px 0 14px; font-weight:900;
+      letter-spacing:.2px;
+      background: linear-gradient(180deg, #2b2c3f, #6c5ce7);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .subtitle{
+      max-width:780px; margin:0 auto; color:var(--muted); font-size: clamp(16px, 2.2vw, 18px);
+    }
+
+    .cta{
+      margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    }
+    .btn{
+      border:0; padding:12px 18px; border-radius:14px; font-weight:700; cursor:pointer;
+      box-shadow:0 8px 22px var(--ring);
+    }
+    .btn-primary{
+      background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff;
+    }
+    .btn-ghost{
+      background:#fff; border:1px solid rgba(108,92,231,.25); color:var(--text);
+    }
+
+    /* ===== Feature cards ===== */
+    .grid{
+      max-width:1100px; margin:32px auto 90px; padding:0 18px;
+      display:grid; grid-template-columns: repeat(4, 1fr); gap:16px;
+    }
+    @media (max-width:1000px){ .grid{ grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width:560px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background:var(--card);
+      border:1px solid rgba(108,92,231,.15);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover{
+      transform: translateY(-4px);
+      box-shadow:0 14px 36px rgba(17, 12, 46, .12);
+      border-color: rgba(108,92,231,.35);
+    }
+    .card h3{ margin:8px 0 6px; font-size:20px }
+    .card p{ margin:0; color:var(--muted); line-height:1.55 }
+
+    .icon{
+      width:38px; height:38px; border-radius:12px;
+      display:grid; place-items:center; margin-bottom:8px;
+      background:linear-gradient(135deg, rgba(108,92,231,.18), rgba(162,155,254,.22));
+      border:1px solid rgba(108,92,231,.25);
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:12px;
+      background:rgba(108,92,231,.08); color:#3b3f66; border:1px solid rgba(108,92,231,.18);
+      margin-top:12px; font-weight:600; font-size:14px;
+    }
+    .dot{ width:8px; height:8px; border-radius:50%; background:var(--accent) }
+
+    /* Footer hint */
+    .hint{
+      text-align:center; color:var(--muted); margin:10px 0 28px; font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="nav" role="banner">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-badge">★</span>
+        <span>StarUzBot</span>
+      </a>
+
+      <nav aria-label="Главная навигация">
+        <div class="menu" id="menu-desktop">
+          <a href="#" aria-disabled="true">Звёзды</a>
+          <a href="#" aria-disabled="true">Премиум</a>
+          <a href="#" aria-disabled="true">Пакеты</a>
+          <button class="donate" type="button" aria-disabled="true" title="Донат">Донат</button>
+          <a class="support" href="https://t.me/echohex" target="_blank" rel="noopener">Поддержка</a>
+        </div>
+        <button class="burger" id="burger" aria-label="Меню">
+          <!-- burger icon -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" stroke="#2b2c3f" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+    <div class="menu mobile" id="menu-mobile" hidden>
+      <a href="#" aria-disabled="true">Звёзды</a>
+      <a href="#" aria-disabled="true">Премиум</a>
+      <a href="#" aria-disabled="true">Пакеты</a>
+      <button class="donate" type="button" aria-disabled="true">Донат</button>
+      <a class="support" href="https://t.me/echohex" target="_blank" rel="noopener">Поддержка</a>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <h1 class="title" id="title">StarUzBot</h1>
+      <p class="subtitle">
+        Продаём <b>Telegram Stars</b> и <b>Telegram Premium</b> с моментальной обработкой заказов.
+        Среднее время доставки — <b>~10 минут</b>.
+      </p>
+      <div class="cta" aria-hidden="true">
+        <button class="btn btn-primary" type="button" disabled>Купить звёзды</button>
+        <button class="btn btn-ghost" type="button" disabled>Оформить Premium</button>
+      </div>
+    </section>
+
+    <!-- ===== FEATURE CARDS ===== -->
+    <section class="grid" aria-label="Преимущества">
+      <article class="card">
+        <div class="icon" aria-hidden="true">💼</div>
+        <h3>Кто мы</h3>
+        <p>Надёжный сервис из Узбекистана по продаже Telegram Stars и Premium.</p>
+        <div class="badge"><span class="dot"></span> Реальные поставки, прозрачные условия</div>
+      </article>
+
+      <article class="card">
+        <div class="icon" aria-hidden="true">🛒</div>
+        <h3>Что предлагаем</h3>
+        <p>Выгодные цены, аккуратная обработка заказов и удобная поддержка.</p>
+        <div class="badge"><span class="dot"></span> Оптимальные пакеты под разные задачи</div>
+      </article>
+
+      <article class="card">
+        <div class="icon" aria-hidden="true">🔒</div>
+        <h3>Надёжно</h3>
+        <p>Работаем аккуратно: подтверждения, отчёты и помощь на каждом шаге.</p>
+        <div class="badge"><span class="dot"></span> Конфиденциальность и внимательность</div>
+      </article>
+
+      <article class="card">
+        <div class="icon" aria-hidden="true">⚡</div>
+        <h3>Быстро</h3>
+        <p>Средняя доставка <b>~10 минут</b> после оформления заказа.</p>
+        <div class="badge"><span class="dot"></span> Уведомим при готовности</div>
+      </article>
+    </section>
+  </main>
+
+  <p class="hint">Все элементы интерфейса — демонстрационные. Для связи нажмите «Поддержка».</p>
+
+  <script>
+    // ===== Mobile menu toggle =====
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('menu-mobile');
+    burger.addEventListener('click', () => {
+      const hidden = mobileMenu.hasAttribute('hidden');
+      if(hidden) mobileMenu.removeAttribute('hidden'); else mobileMenu.setAttribute('hidden', '');
+    });
+
+    // ===== Particles Background (lightweight, no deps) =====
+    (() => {
+      const c = document.getElementById('bg');
+      const ctx = c.getContext('2d', { alpha: true });
+      let w, h, dpr, particles, mouse = { x: -1e9, y: -1e9 };
+
+      const OPTS = {
+        count: 70,
+        minR: 0.6,
+        maxR: 2.2,
+        minV: 0.08,
+        maxV: 0.35,
+        linkDist: 120,
+        linkAlpha: 0.18,
+        pull: 0.015
+      };
+
+      function resize(){
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = c.width = Math.floor(innerWidth * dpr);
+        h = c.height = Math.floor(innerHeight * dpr);
+        c.style.width = innerWidth + 'px';
+        c.style.height = innerHeight + 'px';
+        init();
+      }
+
+      function rand(a,b){ return a + Math.random()*(b-a) }
+      function init(){
+        particles = Array.from({length: OPTS.count}, () => ({
+          x: rand(0,w), y: rand(0,h),
+          r: rand(OPTS.minR*dpr, OPTS.maxR*dpr),
+          vx: rand(-OPTS.maxV, OPTS.maxV), vy: rand(-OPTS.maxV, OPTS.maxV)
+        }));
+      }
+
+      function step(){
+        ctx.clearRect(0,0,w,h);
+
+        // links
+        for(let i=0;i<particles.length;i++){
+          for(let j=i+1;j<particles.length;j++){
+            const a = particles[i], b = particles[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if(dist < OPTS.linkDist * dpr){
+              const alpha = (1 - dist/(OPTS.linkDist*dpr)) * OPTS.linkAlpha;
+              ctx.strokeStyle = `rgba(108,92,231,${alpha})`;
+              ctx.lineWidth = dpr * 0.6;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+          }
+        }
+
+        // points
+        for(const p of particles){
+          // gentle pull to mouse
+          const mdx = mouse.x - p.x, mdy = mouse.y - p.y;
+          const md = Math.hypot(mdx, mdy);
+          if(md < 180 * dpr){
+            p.vx += (mdx / (md+0.001)) * OPTS.pull;
+            p.vy += (mdy / (md+0.001)) * OPTS.pull;
+          }
+
+          p.x += p.vx * dpr; p.y += p.vy * dpr;
+
+          // bounds
+          if(p.x < 0) { p.x=0; p.vx*=-1 } else if(p.x > w){ p.x=w; p.vx*=-1 }
+          if(p.y < 0) { p.y=0; p.vy*=-1 } else if(p.y > h){ p.y=h; p.vy*=-1 }
+
+          ctx.fillStyle = 'rgba(108,92,231,.8)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+        }
+        requestAnimationFrame(step);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => {
+        const rect = c.getBoundingClientRect();
+        mouse.x = (e.clientX - rect.left) * dpr;
+        mouse.y = (e.clientY - rect.top) * dpr;
+      }, { passive: true });
+
+      resize(); step();
+    })();
+  </script>
+</body>
+</html>
